@@ -26,7 +26,7 @@ except Exception:
     _winmm = None
 
 APP = "El ayudante Tink Tonk"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 APP_ID = "TinkTonk.MacroTool.1"
 DATA_DIR = "TinkTonk"          # %APPDATA%\TinkTonk
 OLD_DATA_DIR = "KEYFRAME"      # v1.0/v1.1 data folder, migrated on first run
@@ -1228,15 +1228,17 @@ class TinkTonkApp:
         self.recording = True
         self.rec_held = set()
         self.record_last = time.perf_counter()
+        self.rec_started = False   # no wait is recorded before your first input
         self.last_move = 0.0
         self.rec_btn.config(text="■  STOP   F8"); self.rec_btn.set_kind("rec_on")
         self.set_status(f"Recording into “{self.macro['name']}”… press F8 to finish.", "record")
 
     def _rec_add(self, event, at):
         if not self.recording: return
-        if self.settings["record_delays"]:
+        if self.settings["record_delays"] and self.rec_started:
             d = max(0, round((at - self.record_last) * 1000))
             if d: self.events.append({"type": "delay", "ms": d})
+        self.rec_started = True
         self.record_last = max(self.record_last, at)
         self.events.append(event)
         self.refresh(len(self.events) - 1)
